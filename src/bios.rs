@@ -1,7 +1,11 @@
 //! BIOS model.
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum BiosRegion { Firmware, Nvram, Me }
+pub enum BiosRegion {
+    Firmware,
+    Nvram,
+    Me,
+}
 
 #[derive(Debug, Clone)]
 pub struct BiosChecksum {

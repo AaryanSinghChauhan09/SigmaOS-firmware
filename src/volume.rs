@@ -18,7 +18,10 @@ mod tests {
 
     #[test]
     fn firmware_volume() {
-        let fv = FirmwareVolume { guid: [0; 16], blocks: vec![] };
+        let fv = FirmwareVolume {
+            guid: [0; 16],
+            blocks: vec![],
+        };
         assert_eq!(fv.blocks.len(), 0);
     }
 }

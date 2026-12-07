@@ -18,7 +18,10 @@ mod tests {
 
     #[test]
     fn uefi_table() {
-        let t = UefiTable { signature: *b"UEFI    ", revision: 0x20000 };
+        let t = UefiTable {
+            signature: *b"UEFI    ",
+            revision: 0x20000,
+        };
         assert_eq!(&t.signature, b"UEFI    ");
     }
 }

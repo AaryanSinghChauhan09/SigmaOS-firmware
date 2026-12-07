@@ -1,7 +1,11 @@
 //! Secure boot model.
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum SecureBootState { Disabled, Enabled, AuditMode }
+pub enum SecureBootState {
+    Disabled,
+    Enabled,
+    AuditMode,
+}
 
 #[derive(Debug, Clone)]
 pub struct DbEntry {
