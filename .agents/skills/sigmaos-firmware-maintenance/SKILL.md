@@ -1,6 +1,6 @@
 ---
 name: sigmaos-firmware-maintenance
-description: Maintain SigmaOS-firmware (system): Firmware component for SigmaOS
+description: "Maintain SigmaOS-firmware (system): Firmware component for SigmaOS"
 ---
 
 # SigmaOS-firmware Maintenance & Parity Skill
