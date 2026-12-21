@@ -1,6 +1,6 @@
 # SigmaOS-firmware Component Wiki
 
-Firmware component for SigmaOS
+firmware interfaces and detection
 
 ## Component contract
 
