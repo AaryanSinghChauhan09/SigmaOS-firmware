@@ -1,6 +1,6 @@
 [component]
 name = "SigmaOS-firmware"
-description = "Firmware component for SigmaOS"
+description = "firmware interfaces and detection"
 version = "0.1.0"
 tier = 1
 
