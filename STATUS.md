@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** Firmware component for SigmaOS
+- **Description:** firmware interfaces and detection
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `SigmaOS-firmware` · Version `0.1.0` · Kind `common_lib` · Category `Developer Tools`
 - **Declared Maturity:** `Unspecified` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No

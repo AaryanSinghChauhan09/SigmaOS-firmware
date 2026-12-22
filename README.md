@@ -1,6 +1,6 @@
 # SigmaOS-firmware
 
-- **Description:** Firmware component for SigmaOS
+- **Description:** firmware interfaces and detection
 - **Language:** Rust · **Maturity:** implemented
 - **Implementation:** Rust crate — 8 source file(s), ~738 non-empty LOC
 - **Tests:** none detected
