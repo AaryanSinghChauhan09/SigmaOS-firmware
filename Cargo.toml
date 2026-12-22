@@ -3,7 +3,7 @@ name = "sigmaos_firmware"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS firmware model: UEFI, BIOS, firmware volumes, TPM, secure boot"
+description = "firmware interfaces and detection"
 
 [lib]
 name = "sigmaos_firmware"
