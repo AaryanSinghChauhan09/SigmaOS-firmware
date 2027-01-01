@@ -1,0 +1,1 @@
+**SigmaOS-firmware** · [Repository](https://github.com/AaryanSinghChauhan09/SigmaOS-firmware) · [Issues](https://github.com/AaryanSinghChauhan09/SigmaOS-firmware/issues) · [SigmaOS Wiki](https://github.com/AaryanSinghChauhan09/SigmaOS/wiki)

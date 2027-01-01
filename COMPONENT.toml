@@ -1,19 +1,21 @@
 [component]
 name = "SigmaOS-firmware"
-description = "firmware interfaces and detection"
+kind = "system_tool"
+version = "0.1.0"
 language = "rust"
 license = "GPL-3.0-or-later"
-version = "0.1.0"
 tier = 1
+description = "Firmware detection CLI — reports firmware type (UEFI/BIOS), SecureBoot state, TPM presence, DMI BIOS info, microcode version, and EFI variable listing"
 
 [capabilities]
 contract_version = "1.0.0"
 principles = ["DRY", "KISS", "SOLID", "Arrange-Act-Assert", "Pristine-Sources", "Minimal-Kernel"]
 
 [contract]
-provides = []
-depends_on = ["SigmaOS-system"]
+provides = ["firmware-detection", "uefi-detection", "secureboot-state", "tpm-pcr", "efivar-list", "dmi-bios-info", "microcode-version"]
+depends_on = []
 
 [maturity]
 status = "Implemented"
-test_evidence = "GitHub Actions CI workflow present (.github/workflows)"
+test_evidence = "cargo test: 18 tests pass (13 lib: sysfs/secureboot/tpm/bios/uefi/volume; 5 CLI: detect-uefi/bios/efivars/dmi-info); fmt/clippy clean; sigmaos-firmware detect|secureboot|efivars CLI verified"
+next_milestone = "ConfigDrive/EFI variable write support; ARM device-tree firmware detection"

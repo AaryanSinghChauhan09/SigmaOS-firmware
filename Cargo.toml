@@ -2,12 +2,20 @@
 name = "sigmaos_firmware"
 version = "0.1.0"
 edition = "2021"
+rust-version = "1.75"
+authors = ["SigmaOS Contributors"]
 license = "GPL-3.0-or-later"
 repository = "https://github.com/AaryanSinghChauhan09/SigmaOS-firmware"
 description = "firmware interfaces and detection"
 
+autobins = false
+
 [lib]
 name = "sigmaos_firmware"
 path = "src/lib.rs"
+
+[[bin]]
+name = "sigmaos-firmware"
+path = "src/main.rs"
 
 [dependencies]
