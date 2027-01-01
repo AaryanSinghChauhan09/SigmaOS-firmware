@@ -127,6 +127,79 @@ impl Sysfs {
     pub fn fwupd_present(&self) -> bool {
         Path::new("/var/lib/fwupd").is_dir()
     }
+
+    /// True when an ARM/RISC-V device-tree is present in sysfs.
+    ///
+    /// Returns `true` when `/sys/firmware/devicetree/base/` (or the
+    /// overridden root equivalent) is a directory.
+    pub fn has_device_tree(&self) -> bool {
+        self.root.join("firmware/devicetree/base").is_dir()
+    }
+
+    /// Board model string from the DT root `model` property.
+    ///
+    /// Returns the text from `<sysfs>/firmware/devicetree/base/model`
+    /// (NUL-terminated in DT; we strip the NUL).  Returns `None` when
+    /// the board has no device-tree or the `model` property is absent.
+    ///
+    /// Example: `"Raspberry Pi 4 Model B Rev 1.4"`.
+    pub fn dt_board_model(&self) -> Option<String> {
+        let p = self.root.join("firmware/devicetree/base/model");
+        std::fs::read(&p).ok().and_then(|bytes| {
+            // DT strings are NUL-terminated; strip trailing NUL and whitespace.
+            let s = bytes
+                .split(|&b| b == 0)
+                .next()
+                .map(|b| String::from_utf8_lossy(b).trim().to_string())
+                .filter(|s| !s.is_empty());
+            s
+        })
+    }
+
+    /// Root compatible strings from `<sysfs>/firmware/devicetree/base/compatible`.
+    ///
+    /// The DT root `compatible` property lists the board's compatible strings in
+    /// most-specific → least-specific order, NUL-separated.
+    /// Returns an empty `Vec` when DT is absent or the file is unreadable.
+    ///
+    /// Example: `["raspberrypi,4-model-b", "brcm,bcm2711"]`.
+    pub fn dt_compatible(&self) -> Vec<String> {
+        let p = self.root.join("firmware/devicetree/base/compatible");
+        std::fs::read(&p)
+            .ok()
+            .map(|bytes| {
+                bytes
+                    .split(|&b| b == 0)
+                    .map(|s| String::from_utf8_lossy(s).trim().to_string())
+                    .filter(|s| !s.is_empty())
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
+    /// Summarise the firmware environment as a human-readable string.
+    ///
+    /// Combines UEFI/BIOS detection, SecureBoot, DT board model, and
+    /// microcode version into a single line suitable for log output.
+    pub fn firmware_summary(&self) -> String {
+        let fw_type = if self.is_uefi() { "UEFI" } else { "BIOS" };
+        let sb = match self.secureboot_state() {
+            SecureBootState::Enabled => "SecureBoot=on",
+            SecureBootState::Disabled => "SecureBoot=off",
+            _ => "SecureBoot=unknown",
+        };
+        let dt_part = if self.has_device_tree() {
+            let model = self.dt_board_model().unwrap_or_else(|| "unknown".into());
+            format!(" DT-board=\"{model}\"")
+        } else {
+            String::new()
+        };
+        let uc = match self.microcode_version() {
+            Some(v) => format!(" microcode={v}"),
+            None => String::new(),
+        };
+        format!("firmware={fw_type} {sb}{dt_part}{uc}")
+    }
 }
 
 impl Default for Sysfs {
@@ -209,6 +282,82 @@ mod tests {
         let names = Sysfs::with_root(&root).efivars();
         assert_eq!(names.len(), 2);
         assert!(names[0].starts_with("BootOrder"));
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn test_dt_board_model_aaa() {
+        // Arrange: fake DT tree with model property
+        let root = fake_sysfs("e");
+        let dt_base = root.join("firmware/devicetree/base");
+        std::fs::create_dir_all(&dt_base).unwrap();
+        // DT strings are NUL-terminated
+        std::fs::write(dt_base.join("model"), b"Raspberry Pi 4 Model B Rev 1.4\0").unwrap();
+        // Act
+        let s = Sysfs::with_root(&root);
+        let model = s.dt_board_model().unwrap();
+        // Assert
+        assert_eq!(model, "Raspberry Pi 4 Model B Rev 1.4");
+        assert!(s.has_device_tree());
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn test_dt_compatible_aaa() {
+        // Arrange: root compatible property with two strings
+        let root = fake_sysfs("f");
+        let dt_base = root.join("firmware/devicetree/base");
+        std::fs::create_dir_all(&dt_base).unwrap();
+        std::fs::write(
+            dt_base.join("compatible"),
+            b"raspberrypi,4-model-b\0brcm,bcm2711\0",
+        )
+        .unwrap();
+        // Act
+        let s = Sysfs::with_root(&root);
+        let compat = s.dt_compatible();
+        // Assert
+        assert_eq!(compat, vec!["raspberrypi,4-model-b", "brcm,bcm2711"]);
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn test_no_dt_returns_none_and_empty_aaa() {
+        // Arrange: no DT dir (x86 system)
+        let root = fake_sysfs("g");
+        let s = Sysfs::with_root(&root);
+        // Assert
+        assert!(!s.has_device_tree());
+        assert!(s.dt_board_model().is_none());
+        assert!(s.dt_compatible().is_empty());
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn test_firmware_summary_uefi_no_dt_aaa() {
+        // Arrange: UEFI system without DT
+        let root = fake_sysfs("h");
+        let s = Sysfs::with_root(&root);
+        let summary = s.firmware_summary();
+        assert!(summary.contains("firmware=UEFI"));
+        assert!(summary.contains("SecureBoot="));
+        assert!(!summary.contains("DT-board"));
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn test_firmware_summary_dt_board_aaa() {
+        // Arrange: ARM board with DT
+        let root = std::env::temp_dir().join(format!("sigmaos-sysfs-i-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        // No EFI dir → BIOS
+        let dt_base = root.join("firmware/devicetree/base");
+        std::fs::create_dir_all(&dt_base).unwrap();
+        std::fs::write(dt_base.join("model"), b"Orange Pi 5\0").unwrap();
+        let s = Sysfs::with_root(&root);
+        let summary = s.firmware_summary();
+        assert!(summary.contains("firmware=BIOS"));
+        assert!(summary.contains("DT-board=\"Orange Pi 5\""));
         let _ = std::fs::remove_dir_all(&root);
     }
 }

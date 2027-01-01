@@ -30,6 +30,8 @@ fn print_usage() {
          \tdetect      Report firmware type (UEFI/BIOS), SecureBoot state, microcode version\n\
          \tsecureboot  Print SecureBoot state only\n\
          \tefivars     List EFI variable names\n\
+         \tdt          Report ARM device-tree board model and compatible strings\n\
+         \tsummary     One-line firmware environment summary\n\
          \n\
          OPTIONS:\n\
          \t--json      Emit JSON output\n\
@@ -127,6 +129,52 @@ fn cmd_efivars(json: bool) -> ExitCode {
     ExitCode::SUCCESS
 }
 
+fn cmd_dt(json: bool) -> ExitCode {
+    let sys = Sysfs::new();
+    if !sys.has_device_tree() {
+        if json {
+            println!("{{\"device_tree\":false}}");
+        } else {
+            println!("Device-tree not present (non-ARM system or DT not accessible)");
+        }
+        return ExitCode::SUCCESS;
+    }
+    let model = sys.dt_board_model().unwrap_or_default();
+    let compat = sys.dt_compatible();
+    if json {
+        let compat_json: Vec<String> = compat
+            .iter()
+            .map(|c| format!("\"{}\"", json_str(c)))
+            .collect();
+        println!(
+            "{{\"device_tree\":true,\"board_model\":\"{}\",\"compatible\":[{}]}}",
+            json_str(&model),
+            compat_json.join(",")
+        );
+    } else {
+        println!("Device-tree board detected");
+        println!("Model      : {model}");
+        if !compat.is_empty() {
+            println!("Compatible :");
+            for c in &compat {
+                println!("  {c}");
+            }
+        }
+    }
+    ExitCode::SUCCESS
+}
+
+fn cmd_summary(json: bool) -> ExitCode {
+    let sys = Sysfs::new();
+    let line = sys.firmware_summary();
+    if json {
+        println!("{{\"summary\":\"{}\"}}", json_str(&line));
+    } else {
+        println!("{line}");
+    }
+    ExitCode::SUCCESS
+}
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
 
@@ -169,6 +217,8 @@ fn main() -> ExitCode {
         "detect" => cmd_detect(json),
         "secureboot" => cmd_secureboot(json),
         "efivars" => cmd_efivars(json),
+        "dt" => cmd_dt(json),
+        "summary" => cmd_summary(json),
         unknown => {
             eprintln!(
                 "sigmaos-firmware: unknown command '{unknown}'\n\

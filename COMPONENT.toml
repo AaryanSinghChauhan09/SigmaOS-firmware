@@ -1,21 +1,21 @@
 [component]
 name = "SigmaOS-firmware"
 kind = "system_tool"
-version = "0.1.0"
+version = "0.2.0"
 language = "rust"
 license = "GPL-3.0-or-later"
 tier = 1
-description = "Firmware detection CLI — reports firmware type (UEFI/BIOS), SecureBoot state, TPM presence, DMI BIOS info, microcode version, and EFI variable listing"
+description = "Firmware detection CLI — reports firmware type (UEFI/BIOS), SecureBoot state, TPM presence, DMI BIOS info, microcode version, EFI variable listing; ARM device-tree board model, compatible strings, and firmware summary"
 
 [capabilities]
 contract_version = "1.0.0"
 principles = ["DRY", "KISS", "SOLID", "Arrange-Act-Assert", "Pristine-Sources", "Minimal-Kernel"]
 
 [contract]
-provides = ["firmware-detection", "uefi-detection", "secureboot-state", "tpm-pcr", "efivar-list", "dmi-bios-info", "microcode-version"]
+provides = ["firmware-detection", "uefi-detection", "secureboot-state", "tpm-pcr", "efivar-list", "dmi-bios-info", "microcode-version", "arm-dt-board-detection", "firmware-summary"]
 depends_on = []
 
 [maturity]
 status = "Implemented"
-test_evidence = "cargo test: 18 tests pass (13 lib: sysfs/secureboot/tpm/bios/uefi/volume; 5 CLI: detect-uefi/bios/efivars/dmi-info); fmt/clippy clean; sigmaos-firmware detect|secureboot|efivars CLI verified"
-next_milestone = "ConfigDrive/EFI variable write support; ARM device-tree firmware detection"
+test_evidence = "cargo test: 23 tests pass (18 lib: sysfs/secureboot/tpm/bios/uefi/volume/dt-board-model/dt-compatible/dt-absent/firmware-summary; 5 CLI); fmt/clippy clean; dt/summary CLI subcommands added"
+next_milestone = "EFI variable write support; RPi5/RK3588 DT board auto-detection in calamares"
