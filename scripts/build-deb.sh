@@ -89,7 +89,7 @@ Section: utils
 Priority: optional
 Depends: libc6
 Description: firmware interfaces and detection
- firmware interfaces and detection
+ SigmaOS component: firmware interfaces and detection
 CTL
 
 PKG_DESC="$(sed -n 's/^Description: //p' "${STAGE}/DEBIAN/control" | head -1)"
