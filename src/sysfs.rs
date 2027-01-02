@@ -208,6 +208,73 @@ impl Default for Sysfs {
     }
 }
 
+/// A curated database of well-known ARM/RISC-V SBC compatible strings.
+///
+/// Maps DT root `compatible` strings (first/most-specific entry) to a
+/// human-readable board name.  Used by the installer to identify the
+/// target board without requiring external hardware databases.
+///
+/// The table covers RPi 4/5, common Rockchip RK3588/RK3399 boards,
+/// and a selection of other popular SBCs.
+static KNOWN_BOARDS: &[(&str, &str)] = &[
+    // Raspberry Pi
+    ("raspberrypi,5-model-b", "Raspberry Pi 5 Model B"),
+    ("raspberrypi,4-model-b", "Raspberry Pi 4 Model B"),
+    ("raspberrypi,400", "Raspberry Pi 400"),
+    ("raspberrypi,4-compute-module", "Raspberry Pi CM4"),
+    ("raspberrypi,3-model-b-plus", "Raspberry Pi 3 Model B+"),
+    ("raspberrypi,3-model-b", "Raspberry Pi 3 Model B"),
+    ("raspberrypi,2-model-b", "Raspberry Pi 2 Model B"),
+    ("raspberrypi,model-b-plus", "Raspberry Pi 1 Model B+"),
+    ("raspberrypi,model-zero-2-w", "Raspberry Pi Zero 2 W"),
+    // Rockchip RK3588
+    ("radxa,rock-5b", "Radxa ROCK 5B (RK3588)"),
+    ("radxa,rock-5b-plus", "Radxa ROCK 5B+ (RK3588S)"),
+    ("radxa,rock-5a", "Radxa ROCK 5A (RK3588S)"),
+    ("radxa,rock-5c", "Radxa ROCK 5C (RK3588S2)"),
+    ("friendlyarm,nanopc-t6", "FriendlyElec NanoPC-T6 (RK3588)"),
+    ("khadas,edge2", "Khadas Edge2 (RK3588S)"),
+    ("orange-pi,5", "Orange Pi 5 (RK3588S)"),
+    ("orange-pi,5-plus", "Orange Pi 5 Plus (RK3588)"),
+    // Rockchip RK3399
+    ("pine64,rockpro64-v2.0", "PINE64 ROCKPro64 (RK3399)"),
+    ("vamrs,rock960", "Vamrs ROCK960 (RK3399)"),
+    ("firefly,rk3399-firefly", "Firefly-RK3399"),
+    // Allwinner
+    ("pine64,pine-a64-plus", "PINE64 (Allwinner A64)"),
+    ("pine64,pine-h64-model-b", "PINE H64 Model B (Allwinner H6)"),
+    ("pine64,sopine-baseboard", "PINE64 SOPine (Allwinner A64)"),
+    // Amlogic
+    ("amlogic,s905x3", "Amlogic S905X3 SBC"),
+    ("khadas,vim3", "Khadas VIM3 (Amlogic A311D)"),
+    ("khadas,vim3l", "Khadas VIM3L (Amlogic S905D3)"),
+    ("amlogic,a311d", "Amlogic A311D SBC"),
+    // Qualcomm
+    (
+        "qcom,sc8280xp-lenovo-thinkpad-x13s",
+        "Lenovo ThinkPad X13s (Qualcomm SC8280XP)",
+    ),
+    // RISC-V
+    ("starfive,visionfive-v2", "StarFive VisionFive 2 (JH7110)"),
+    ("sipeed,lichee-rv", "Sipeed LicheeRV (Allwinner D1)"),
+];
+
+/// Look up a board name from a slice of DT root `compatible` strings.
+///
+/// Tries each entry in `compatible` against the known-board database
+/// (most-specific first) and returns the first match.  Returns `None`
+/// when no match is found.
+pub fn known_board_from_compatible(compatible: &[String]) -> Option<&'static str> {
+    for compat in compatible {
+        for (key, name) in KNOWN_BOARDS {
+            if compat.trim() == *key {
+                return Some(name);
+            }
+        }
+    }
+    None
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -359,5 +426,64 @@ mod tests {
         assert!(summary.contains("firmware=BIOS"));
         assert!(summary.contains("DT-board=\"Orange Pi 5\""));
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    // ── known_board_from_compatible ───────────────────────────────────────
+
+    #[test]
+    fn known_board_rpi5_exact_match_aaa() {
+        // Arrange
+        let compat = vec![
+            "raspberrypi,5-model-b".to_string(),
+            "brcm,bcm2712".to_string(),
+        ];
+        // Act
+        let name = known_board_from_compatible(&compat);
+        // Assert
+        assert_eq!(name, Some("Raspberry Pi 5 Model B"));
+    }
+
+    #[test]
+    fn known_board_rk3588_radxa_match_aaa() {
+        // Arrange: RK3588 board (Radxa ROCK 5B)
+        let compat = vec!["radxa,rock-5b".to_string(), "rockchip,rk3588".to_string()];
+        // Act
+        let name = known_board_from_compatible(&compat);
+        // Assert
+        assert_eq!(name, Some("Radxa ROCK 5B (RK3588)"));
+    }
+
+    #[test]
+    fn known_board_no_match_returns_none_aaa() {
+        // Arrange: unknown board
+        let compat = vec!["unknown,board-x1".to_string(), "some,soc".to_string()];
+        // Act
+        let name = known_board_from_compatible(&compat);
+        // Assert
+        assert_eq!(name, None);
+    }
+
+    #[test]
+    fn known_board_fallback_to_second_entry_aaa() {
+        // Arrange: first entry unknown, second matches
+        let compat = vec![
+            "unknown,custom-variant".to_string(),
+            "raspberrypi,4-model-b".to_string(),
+            "brcm,bcm2711".to_string(),
+        ];
+        // Act
+        let name = known_board_from_compatible(&compat);
+        // Assert: falls back to second entry
+        assert_eq!(name, Some("Raspberry Pi 4 Model B"));
+    }
+
+    #[test]
+    fn known_board_empty_slice_returns_none_aaa() {
+        // Arrange
+        let compat: Vec<String> = vec![];
+        // Act
+        let name = known_board_from_compatible(&compat);
+        // Assert
+        assert_eq!(name, None);
     }
 }

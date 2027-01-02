@@ -16,7 +16,7 @@ pub mod volume;
 
 pub use bios::{BiosChecksum, BiosRegion};
 pub use secureboot::{DbEntry, SecureBootState};
-pub use sysfs::{BiosInfo, Sysfs};
+pub use sysfs::{known_board_from_compatible, BiosInfo, Sysfs};
 pub use tpm::{TpmPcr, TpmState, TpmVersion};
 pub use uefi::{UefiProtocol, UefiTable};
 pub use volume::{FirmwareVolume, FvBlock};

@@ -15,7 +15,7 @@
 //!   1  runtime error
 //!   2  usage error
 
-use sigmaos_firmware::{SecureBootState, Sysfs};
+use sigmaos_firmware::{known_board_from_compatible, SecureBootState, Sysfs};
 use std::process::ExitCode;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -141,19 +141,27 @@ fn cmd_dt(json: bool) -> ExitCode {
     }
     let model = sys.dt_board_model().unwrap_or_default();
     let compat = sys.dt_compatible();
+    let known_board = known_board_from_compatible(&compat);
     if json {
         let compat_json: Vec<String> = compat
             .iter()
             .map(|c| format!("\"{}\"", json_str(c)))
             .collect();
+        let kb_json = known_board
+            .map(|n| format!("\"{}\"", json_str(n)))
+            .unwrap_or_else(|| "null".to_string());
         println!(
-            "{{\"device_tree\":true,\"board_model\":\"{}\",\"compatible\":[{}]}}",
+            "{{\"device_tree\":true,\"board_model\":\"{}\",\"known_board\":{},\"compatible\":[{}]}}",
             json_str(&model),
+            kb_json,
             compat_json.join(",")
         );
     } else {
         println!("Device-tree board detected");
         println!("Model      : {model}");
+        if let Some(board) = known_board {
+            println!("Known board: {board}");
+        }
         if !compat.is_empty() {
             println!("Compatible :");
             for c in &compat {

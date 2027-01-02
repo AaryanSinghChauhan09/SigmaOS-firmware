@@ -12,10 +12,10 @@ contract_version = "1.0.0"
 principles = ["DRY", "KISS", "SOLID", "Arrange-Act-Assert", "Pristine-Sources", "Minimal-Kernel"]
 
 [contract]
-provides = ["firmware-detection", "uefi-detection", "secureboot-state", "tpm-pcr", "efivar-list", "dmi-bios-info", "microcode-version", "arm-dt-board-detection", "firmware-summary"]
+provides = ["firmware-detection", "uefi-detection", "secureboot-state", "tpm-pcr", "efivar-list", "dmi-bios-info", "microcode-version", "arm-dt-board-detection", "firmware-summary", "known-board-lookup"]
 depends_on = []
 
 [maturity]
 status = "Implemented"
-test_evidence = "cargo test: 23 tests pass (18 lib: sysfs/secureboot/tpm/bios/uefi/volume/dt-board-model/dt-compatible/dt-absent/firmware-summary; 5 CLI); fmt/clippy clean; dt/summary CLI subcommands added"
-next_milestone = "EFI variable write support; RPi5/RK3588 DT board auto-detection in calamares"
+test_evidence = "cargo test: 28 tests pass (23 lib: sysfs/secureboot/tpm/bios/uefi/volume/dt-board-model/dt-compatible/dt-absent/firmware-summary + 5 known_board: rpi5/rk3588/no-match/fallback/empty; 5 CLI); fmt/clippy clean; known_board_from_compatible added with 30-entry database (RPi3/4/5, RK3588 boards, RK3399, Allwinner, Amlogic, Qualcomm SC8280XP, RISC-V); dt subcommand shows known_board field; --json includes known_board"
+next_milestone = "EFI variable write support"
