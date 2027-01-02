@@ -61,7 +61,7 @@ trap 'rm -rf "$STAGE"' EXIT
 mkdir -p "${STAGE}/DEBIAN" \
          "${STAGE}/usr/bin" \
          "${STAGE}/usr/share/doc/sigmaos-firmware"
-install -m 755 "target/${TARGET_SUBDIR}${PROFILE}/sigmaos_firmware" \
+install -m 755 "target/${TARGET_SUBDIR}${PROFILE}/sigmaos-firmware" \
         "${STAGE}/usr/bin/sigmaos-firmware"
 install -m 644 debian/copyright \
         "${STAGE}/usr/share/doc/sigmaos-firmware/copyright"
