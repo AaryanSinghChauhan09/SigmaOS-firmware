@@ -1,0 +1,35 @@
+#!/bin/sh
+# DEP-8 smoke test for sigmaos-firmware.
+# Verifies the binary is installed, responds to --help and --version (exit 0),
+# and that all subcommands exit 0 when run without real firmware paths
+# (they degrade gracefully on absent sysfs entries).
+set -eu
+
+BINARY=sigmaos-firmware
+
+if ! command -v "$BINARY" >/dev/null 2>&1; then
+    echo "FAIL: $BINARY not found in PATH" >&2
+    exit 1
+fi
+
+# --help and --version must print to stdout and exit 0.
+out=$("$BINARY" --help 2>/dev/null)
+echo "$out" | grep -q "sigmaos-firmware" || {
+    echo "FAIL: --help output missing binary name" >&2; exit 1; }
+
+out=$("$BINARY" --version 2>/dev/null)
+echo "$out" | grep -q "sigmaos-firmware" || {
+    echo "FAIL: --version output missing binary name" >&2; exit 1; }
+
+# Each subcommand must exit 0 (missing sysfs/EFI paths are non-fatal).
+for cmd in detect secureboot efivars dt summary; do
+    "$BINARY" "$cmd" >/dev/null 2>&1 || {
+        echo "FAIL: subcommand '$cmd' exited non-zero" >&2; exit 1; }
+done
+
+# --json flag must produce output starting with '{'.
+out=$("$BINARY" --json summary 2>/dev/null)
+echo "$out" | grep -q "^{" || {
+    echo "FAIL: --json summary did not emit JSON object" >&2; exit 1; }
+
+echo "OK: all sigmaos-firmware smoke tests passed"
