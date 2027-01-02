@@ -12,12 +12,12 @@
 - **CI Workflows (`.github/workflows/`):** Present
 - **Wiki Staging (`wiki/Home.md`):** Present
 - **Rust Memory Safety:** Enforced (`#![forbid(unsafe_code)]`)
-- **Contract Provides:** `firmware-detection`, `uefi-detection`, `secureboot-state`, `tpm-pcr`, `efivar-list`, `dmi-bios-info`, `microcode-version`, `arm-dt-board-detection`, `firmware-summary`
-- **Next Declared Milestone:** EFI variable write support; RPi5/RK3588 DT board auto-detection in calamares
+- **Contract Provides:** `firmware-detection`, `uefi-detection`, `secureboot-state`, `tpm-pcr`, `efivar-list`, `dmi-bios-info`, `microcode-version`, `arm-dt-board-detection`, `firmware-summary`, `known-board-lookup`
+- **Next Declared Milestone:** Reproducible build multiarch parity; piuparts install/upgrade/purge verification; EFI variable write support
 
 ## Gaps to Fill for Full Debian Distribution Parity
 
-- [x] **Clean-room `piuparts` & `autopkgtest` (DEP-8):** Added `debian/tests/control` (DEP-8 `Tests: smoke Depends: sigmaos-firmware`) and `debian/tests/smoke` (7 checks: binary present, `--help`/`--version` exit 0, all subcommands detect/secureboot/efivars/dt/summary on real system exit 0, `--json summary` emits JSON). Smoke verified locally.
+- [ ] **Clean-room `piuparts` & `autopkgtest` (DEP-8):** Verify install -> upgrade -> purge lifecycle in a clean `debian:trixie` chroot (`piuparts`) and add `debian/tests/control` smoke tests.
 - [ ] **Reproducible build & multiarch parity:** Verify deterministic output with pinned `SOURCE_DATE_EPOCH` and cross-build parity for both `amd64` and `arm64`.
 
 ## References
