@@ -1,6 +1,7 @@
 ## SigmaOS-firmware
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-firmware — Development Plan
 - [firmware_Wiki](firmware_Wiki.md) — SigmaOS-firmware Component Wiki
 
 ## Fleet
